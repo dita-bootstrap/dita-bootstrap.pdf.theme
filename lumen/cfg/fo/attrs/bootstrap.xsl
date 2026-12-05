@@ -115,7 +115,7 @@
   <xsl:variable name="bootstrap-btn-accent-bg" select="$bootstrap-accent"/>
   <xsl:variable name="bootstrap-btn-accent-color">#ffffff</xsl:variable>
   <xsl:variable name="bootstrap-accent-subtle">#f0e3e9</xsl:variable>
-    <xsl:variable name="bootstrap-accent-alert-border">#e65ca7</xsl:variable>
+    <xsl:variable name="bootstrap-accent-alert-border">#8a3f64</xsl:variable>
   <xsl:variable name="bootstrap-accent-subtle-text">#632d48</xsl:variable>
   <xsl:variable name="bootstrap-table-accent-bg" select="$bootstrap-accent-subtle"/>
   <xsl:variable name="bootstrap-table-accent-color">#632d48</xsl:variable>

@@ -135,9 +135,73 @@
     match="*[contains(@class, ' bootstrap-d/button ') or (exists(tokenize(@outputclass, ' ')[starts-with(., 'btn')]) and (contains(@class, ' topic/xref ') or contains(@class, ' topic/ph ')))]"
     priority="25"
   >
+    <xsl:variable
+      name="raw-theme"
+      select="(@theme,
+        for $t in tokenize(@outputclass, ' ')[starts-with(., 'theme-')] return substring-after($t, 'theme-'),
+        for $t in tokenize(@outputclass, ' ')[matches(., '^btn-(outline-)?(primary|secondary|success|info|warning|danger|accent|inverse)$')]
+          return replace($t, '^btn-(outline-)?', ''),
+        'primary')[1]"
+    />
+    <xsl:variable name="theme" select="tokenize($raw-theme, '-')[1]"/>
+    <xsl:variable
+      name="is-outline"
+      select="@style = 'outline' or contains($raw-theme, '-outline') or exists(tokenize(@outputclass, ' ')[. = 'btn-outline' or starts-with(., 'btn-outline-')])"
+    />
+    <xsl:variable
+      name="is-borderless"
+      select="@style = ('text', 'none') or ends-with($raw-theme, '-text') or tokenize(@outputclass, ' ') = 'btn-text' or exists(@bordercolor)"
+    />
+    <xsl:variable name="border-color">
+      <xsl:choose>
+        <xsl:when test="$is-borderless"/>
+        <xsl:when test="$theme = 'primary'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-primary else $bootstrap-primary-alert-border"/>
+        </xsl:when>
+        <xsl:when test="$theme = 'secondary'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-secondary else $bootstrap-secondary-alert-border"/>
+        </xsl:when>
+        <xsl:when test="$theme = 'success'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-success else $bootstrap-success-alert-border"/>
+        </xsl:when>
+        <xsl:when test="$theme = 'info'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-info else $bootstrap-info-alert-border"/>
+        </xsl:when>
+        <xsl:when test="$theme = 'warning'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-warning else $bootstrap-warning-alert-border"/>
+        </xsl:when>
+        <xsl:when test="$theme = 'danger'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-danger else $bootstrap-danger-alert-border"/>
+        </xsl:when>
+        <xsl:when test="$theme = 'accent'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-accent else $bootstrap-accent-alert-border"/>
+        </xsl:when>
+        <xsl:when test="$theme = 'inverse'">
+          <xsl:sequence select="if ($is-outline) then $bootstrap-inverse else $bootstrap-inverse-alert-border"/>
+        </xsl:when>
+      </xsl:choose>
+    </xsl:variable>
     <xsl:variable name="result">
       <xsl:next-match/>
     </xsl:variable>
-    <xsl:apply-templates select="$result" mode="lumen-caps"/>
+    <xsl:apply-templates select="$result" mode="lumen-caps">
+      <xsl:with-param name="border-color" select="string($border-color)" tunnel="yes"/>
+    </xsl:apply-templates>
+  </xsl:template>
+
+  <xsl:template match="fo:inline[@font-weight and @padding] | fo:block[@font-weight and @padding]" mode="lumen-caps">
+    <xsl:param name="border-color" tunnel="yes"/>
+    <xsl:copy>
+      <xsl:copy-of select="@*"/>
+      <xsl:if test="$border-color != ''">
+        <xsl:attribute name="border-style">solid</xsl:attribute>
+        <xsl:attribute name="border-color" select="$border-color"/>
+        <xsl:attribute name="border-top-width">0.75pt</xsl:attribute>
+        <xsl:attribute name="border-right-width">0.75pt</xsl:attribute>
+        <xsl:attribute name="border-bottom-width">3pt</xsl:attribute>
+        <xsl:attribute name="border-left-width">0.75pt</xsl:attribute>
+      </xsl:if>
+      <xsl:apply-templates mode="lumen-caps"/>
+    </xsl:copy>
   </xsl:template>
 </xsl:stylesheet>
